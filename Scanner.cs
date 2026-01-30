@@ -1,6 +1,7 @@
 using System;
+using SocketLib;
 
-namespace SocketLib
+namespace ScannerLib
 {
     /// <summary>
     /// É¨Âë½á¹û

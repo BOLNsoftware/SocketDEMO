@@ -5,11 +5,13 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
+using SocketLib;
+using ScannerLib;
 using IOPath = System.IO.Path;
 using File = System.IO.File;
 using Directory = System.IO.Directory;
 
-namespace SocketLib
+namespace CameraLib
 {
     /// <summary>
     /// 设备类型
@@ -100,6 +102,42 @@ namespace SocketLib
     }
 
     /// <summary>
+    /// 相机等级判定
+    /// </summary>
+    public enum CameraGradeDetermination
+    {
+        /// <summary>
+        /// 不进行等级判定
+        /// </summary>
+        None = 0,
+
+        /// <summary>
+        /// A级以上
+        /// </summary>
+        GradeA = 1,
+
+        /// <summary>
+        /// B级以上
+        /// </summary>
+        GradeB = 2,
+
+        /// <summary>
+        /// C级以上
+        /// </summary>
+        GradeC = 3,
+
+        /// <summary>
+        /// D级以上
+        /// </summary>
+        GradeD = 4,
+
+        /// <summary>
+        /// F级（不做判定）
+        /// </summary>
+        GradeF = 5
+    }
+
+    /// <summary>
     /// 相机/扫码枪配置类
     /// </summary>
     public class CameraConfig
@@ -132,7 +170,7 @@ namespace SocketLib
         /// <summary>
         /// 等级判定
         /// </summary>
-        public GradeDetermination GradeDetermination { get; set; } = GradeDetermination.None;
+        public CameraGradeDetermination CameraGradeDetermination { get; set; } = CameraGradeDetermination.None;
 
         /// <summary>
         /// 超时时间（毫秒）
@@ -198,7 +236,7 @@ namespace SocketLib
         // 动态生成的控件引用
         private ComboBox? _cmbCameraType;
         private ComboBox? _cmbCommunicationMode;
-        private ComboBox? _cmbGradeDetermination;
+        private ComboBox? _cmbCameraGradeDetermination;
         private TextBox? _txtSection;
         private TextBox? _txtHost;
         private TextBox? _txtPort;
@@ -249,7 +287,7 @@ namespace SocketLib
         /// <summary>
         /// 等级判定
         /// </summary>
-        public GradeDetermination GradeDetermination { get; set; } = GradeDetermination.None;
+        public CameraGradeDetermination CameraGradeDetermination { get; set; } = CameraGradeDetermination.None;
 
         /// <summary>
         /// 超时时间（毫秒）
@@ -371,7 +409,7 @@ namespace SocketLib
                 CommunicationMode = config.CommunicationMode;
                 Host = config.Host;
                 Port = config.Port;
-                GradeDetermination = config.GradeDetermination;
+                CameraGradeDetermination = config.CameraGradeDetermination;
                 Timeout = config.Timeout;
                 FrontDelay = config.FrontDelay;
                 AfterDelay = config.AfterDelay;
@@ -412,7 +450,7 @@ namespace SocketLib
                     CommunicationMode = CommunicationMode,
                     Host = Host,
                     Port = Port,
-                    GradeDetermination = GradeDetermination,
+                    CameraGradeDetermination = CameraGradeDetermination,
                     Timeout = Timeout,
                     FrontDelay = FrontDelay,
                     AfterDelay = AfterDelay,
@@ -496,15 +534,15 @@ namespace SocketLib
             // 等级判定
             var gradePanel = new StackPanel { Margin = new Thickness(0, 0, 0, 10) };
             gradePanel.Children.Add(new TextBlock { Text = "等级判定:", Margin = new Thickness(0, 0, 0, 3) });
-            _cmbGradeDetermination = new ComboBox { Width = 200, HorizontalAlignment = HorizontalAlignment.Left };
-            _cmbGradeDetermination.Items.Add(new ComboBoxItem { Content = "不进行等级判定", Tag = GradeDetermination.None });
-            _cmbGradeDetermination.Items.Add(new ComboBoxItem { Content = "A级以上", Tag = GradeDetermination.GradeA });
-            _cmbGradeDetermination.Items.Add(new ComboBoxItem { Content = "B级以上", Tag = GradeDetermination.GradeB });
-            _cmbGradeDetermination.Items.Add(new ComboBoxItem { Content = "C级以上", Tag = GradeDetermination.GradeC });
-            _cmbGradeDetermination.Items.Add(new ComboBoxItem { Content = "D级以上", Tag = GradeDetermination.GradeD });
-            _cmbGradeDetermination.Items.Add(new ComboBoxItem { Content = "F级（不判定）", Tag = GradeDetermination.GradeF });
-            _cmbGradeDetermination.SelectedIndex = 0;
-            gradePanel.Children.Add(_cmbGradeDetermination);
+            _cmbCameraGradeDetermination = new ComboBox { Width = 200, HorizontalAlignment = HorizontalAlignment.Left };
+            _cmbCameraGradeDetermination.Items.Add(new ComboBoxItem { Content = "不进行等级判定", Tag = CameraGradeDetermination.None });
+            _cmbCameraGradeDetermination.Items.Add(new ComboBoxItem { Content = "A级以上", Tag = CameraGradeDetermination.GradeA });
+            _cmbCameraGradeDetermination.Items.Add(new ComboBoxItem { Content = "B级以上", Tag = CameraGradeDetermination.GradeB });
+            _cmbCameraGradeDetermination.Items.Add(new ComboBoxItem { Content = "C级以上", Tag = CameraGradeDetermination.GradeC });
+            _cmbCameraGradeDetermination.Items.Add(new ComboBoxItem { Content = "D级以上", Tag = CameraGradeDetermination.GradeD });
+            _cmbCameraGradeDetermination.Items.Add(new ComboBoxItem { Content = "F级（不判定）", Tag = CameraGradeDetermination.GradeF });
+            _cmbCameraGradeDetermination.SelectedIndex = 0;
+            gradePanel.Children.Add(_cmbCameraGradeDetermination);
             mainPanel.Children.Add(gradePanel);
 
             // 超时和延时
@@ -661,7 +699,7 @@ namespace SocketLib
             if (_cmbCommunicationMode != null) _cmbCommunicationMode.SelectedIndex = (int)CommunicationMode;
             if (_txtHost != null) _txtHost.Text = Host;
             if (_txtPort != null) _txtPort.Text = Port.ToString();
-            if (_cmbGradeDetermination != null) _cmbGradeDetermination.SelectedIndex = (int)GradeDetermination;
+            if (_cmbCameraGradeDetermination != null) _cmbCameraGradeDetermination.SelectedIndex = (int)CameraGradeDetermination;
             if (_txtTimeout != null) _txtTimeout.Text = Timeout.ToString();
             if (_txtFrontDelay != null) _txtFrontDelay.Text = FrontDelay.ToString();
             if (_txtAfterDelay != null) _txtAfterDelay.Text = AfterDelay.ToString();
@@ -685,7 +723,7 @@ namespace SocketLib
             Host = _txtHost?.Text.Trim() ?? "192.168.1.100";
             int.TryParse(_txtPort?.Text.Trim(), out int port);
             Port = port > 0 ? port : 9004;
-            GradeDetermination = (GradeDetermination)(_cmbGradeDetermination?.SelectedIndex ?? 0);
+            CameraGradeDetermination = (CameraGradeDetermination)(_cmbCameraGradeDetermination?.SelectedIndex ?? 0);
             int.TryParse(_txtTimeout?.Text.Trim(), out int timeout);
             Timeout = timeout > 0 ? timeout : 5000;
             int.TryParse(_txtFrontDelay?.Text.Trim(), out int frontDelay);
@@ -947,7 +985,7 @@ namespace SocketLib
             }
 
             // 等级判定
-            if (GradeDetermination == GradeDetermination.None || string.IsNullOrEmpty(CameraGrade))
+            if (CameraGradeDetermination == CameraGradeDetermination.None || string.IsNullOrEmpty(CameraGrade))
             {
                 return string.IsNullOrEmpty(CameraContent)
                     ? CameraResultCode.NoBarcode
@@ -969,7 +1007,7 @@ namespace SocketLib
                 return CameraResultCode.GradeAbnormal;
             }
 
-            int requiredGrade = (int)GradeDetermination;
+            int requiredGrade = (int)CameraGradeDetermination;
 
             if (gradeValue <= requiredGrade)
             {

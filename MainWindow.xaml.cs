@@ -9,6 +9,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using SocketLib;
+using ScannerLib;
+using KeyenceScannerLib;
+using CameraLib;
 
 namespace SocketDEMO
 {

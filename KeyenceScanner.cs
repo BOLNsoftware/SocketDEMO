@@ -2,8 +2,10 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
+using SocketLib;
+using ScannerLib;
 
-namespace SocketLib
+namespace KeyenceScannerLib
 {
     /// <summary>
     /// É¨Âë½á¹û´úÂë
